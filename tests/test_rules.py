@@ -34,3 +34,8 @@ def test_odoo20_renamed_fields_and_models():
     assert match("ValueError: Invalid field 'acc_number' on model 'res.partner.bank'").id == "UPG-FIELDS-20"
     assert match("KeyError: 'res.bank'").id == "UPG-FIELDS-20"
     assert match("AttributeError: 'stock.move' object has no attribute 'product_uom'").id == "UPG-FIELDS-20"
+
+
+def test_image_bytes_and_js_tests():
+    assert match("PIL.UnidentifiedImageError: cannot identify image file <_io.BytesIO>").id == "UPG-IMAGE-BYTES"
+    assert match("Error received after termination: Some tests failed: see above").id == "TEST-JS-FAILED"

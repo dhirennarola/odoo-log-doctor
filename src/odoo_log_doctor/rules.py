@@ -121,6 +121,25 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-IMAGE-BYTES",
+        r"UnidentifiedImageError: cannot identify image file",
+        "An image could not be read",
+        "PIL got bytes that are not an image. After an upgrade to Odoo 20 this is usually base64 decoding of a "
+        "binary field: fields now hold a `BinaryValue`, so `base64.b64decode(record.image)` gives garbage.",
+        "Read the bytes with `record.field.content`. On older versions, check the field really holds an image.",
+        "upgrade",
+    ),
+    _r(
+        "TEST-JS-FAILED",
+        r"\[HOOT\] Test .{1,300} failed|Error received after termination: Some tests failed",
+        "JavaScript unit tests failed",
+        "One or more hoot (JS unit) tests failed in the browser. The lines before this one in the log name the "
+        "test and show the failed assertion (Expected / Received).",
+        "Open the failed-tests link from the log with `debugTest=true`, or run `/web/tests?filter=<module>` in a "
+        "browser, and fix the test or the code it checks.",
+        "test",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
