@@ -60,6 +60,24 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-BINARY-VALUE",
+        r"use BinaryValue instead of (bytes|bytearray|memoryview)",
+        "Binary fields no longer take base64 bytes",
+        "Since Odoo 20, binary fields hold a `BinaryValue`. Writing bytes is refused (except on "
+        "`ir.attachment.raw`), and reading a field gives the object, not a base64 string.",
+        "Write raw bytes to `raw` (attachments) or pass a base64 `str` (`.decode()` the b64encode result). "
+        "When reading, use `record.field.content` for the bytes or `.to_base64()` instead of b64decode.",
+        "upgrade",
+    ),
+    _r(
+        "UPG-ENV-ISSMALL",
+        r'"env\.isSmall" was removed',
+        "env.isSmall was removed",
+        "Odoo 20 removed `env.isSmall` when the ui service became UIPlugin.",
+        'Use `useService("ui").isSmall` in a component, or `env.services.ui.isSmall` with a plain env.',
+        "upgrade",
+    ),
+    _r(
         "UPG-TRACKING-VALUE",
         r"Model 'mail\.tracking\.value' does not exist",
         "mail.tracking.value was removed",
