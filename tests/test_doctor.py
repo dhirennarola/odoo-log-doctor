@@ -225,3 +225,16 @@ def test_odoo20_access_model_and_external_dependency():
     assert match(text).id == "DEP-EXTERNAL"
     (problem,) = diagnose_text("\n".join([line("Failed to init"), *tb(CORE, exc=text)]))
     assert problem.module == "auto_backup"
+
+
+def test_bare_traceback_without_log_header():
+    text = "\n".join(
+        [
+            "Traceback (most recent call last):",
+            '  File "/opt/odoo/odoo/sql_db.py", line 693, in borrow',
+            "    result = psycopg2.connect(",
+            'psycopg2.OperationalError: connection failed: FATAL:  role "odoo" does not exist',
+        ]
+    )
+    (problem,) = diagnose_text(text)
+    assert problem.level == "CRITICAL" and problem.rule.id == "DB-AUTH"

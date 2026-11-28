@@ -111,7 +111,7 @@ RULES: list[Rule] = [
     ),
     _r(
         "UPG-NO-ATTRIBUTE",
-        r"AttributeError: '[\w.]+' object has no attribute '\w+'",
+        r"AttributeError: ('[\w.]+' object|module '[\w.]+') has no attribute '\w+'",
         "Method or field no longer exists",
         "The code calls a field or method that is not on this model. Often it was renamed in a newer Odoo "
         "version, or the model is missing an `_inherit` (for example `mail.thread`).",
@@ -353,6 +353,14 @@ RULES: list[Rule] = [
         "code",
     ),
     # --- Server and performance ---------------------------------------------------------------
+    _r(
+        "SRV-LOAD-MODULE",
+        r"Couldn't load module \w+",
+        "A module failed to import",
+        "Python raised an error while importing the module's code; the real error is in the lines just before.",
+        "Fix the first error above (often a renamed field type or import), then restart.",
+        "server",
+    ),
     _r(
         "SRV-REGISTRY",
         r"Failed to load registry",

@@ -74,10 +74,50 @@ def parse_lines(lines: Iterable[str]) -> Iterator[Entry]:
             if current:
                 yield current
             current = Entry(m["time"], int(m["pid"]), m["level"], m["db"], m["logger"], m["message"].rstrip())
+        elif line.startswith("Traceback (most recent call last)") and (
+            current is None or current.level in ("INFO", "DEBUG")
+        ):
+            # A crash outside the logger (for example at start-up) prints a bare traceback.
+            if current:
+                yield current
+            current = Entry("", 0, "CRITICAL", "", "python", "Uncaught exception (not logged by Odoo)", [line])
         elif current is not None and line.strip():
             current.extra.append(line)
     if current:
         yield current
+
+
+SUBFOLDERS = {
+    "models",
+    "controllers",
+    "wizard",
+    "wizards",
+    "report",
+    "reports",
+    "tests",
+    "tools",
+    "lib",
+    "services",
+    "populate",
+    "data",
+    "security",
+    "views",
+    "static",
+    "migrations",
+    "hooks",
+}
+
+
+def _module_from_path(path: str) -> str | None:
+    """The addon folder in a file path: the folder right before a known subfolder, or the file's own folder."""
+    parts = path.split("/")
+    for i in range(len(parts) - 2, 0, -1):
+        if parts[i] in SUBFOLDERS and re.fullmatch(r"[a-z0-9_]+", parts[i - 1]):
+            return parts[i - 1]
+    parent = parts[-2] if len(parts) > 1 else ""
+    if re.fullmatch(r"[a-z0-9_]+", parent) and parent not in {"odoo", "addons", "site-packages"}:
+        return parent
+    return None
 
 
 def module_of(entry: Entry, core_markers: tuple[str, ...] = ()) -> str | None:
@@ -93,10 +133,10 @@ def module_of(entry: Entry, core_markers: tuple[str, ...] = ()) -> str | None:
     for path in reversed(paths):
         if not path.endswith(".py") or any(marker in path for marker in core):  # skip core, libraries, .pyx
             continue
-        m = ADDON_RE.search(path)
-        if m and m["module"] not in {"odoo", "addons", "tests"}:
-            return m["module"]
-    m = re.search(r'install module "([a-z0-9_]+)"', entry.text)
+        module = _module_from_path(path)
+        if module:
+            return module
+    m = re.search(r'(?:install|load) module "?([a-z0-9_]+)"?', entry.text)
     if m:
         return m.group(1)
     # ParseError / XML errors mention the file being loaded
