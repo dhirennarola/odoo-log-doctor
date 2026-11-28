@@ -389,6 +389,23 @@ RULES: list[Rule] = [
         "server",
     ),
     _r(
+        "SRV-INTERRUPT",
+        r"^KeyboardInterrupt|KeyboardInterrupt:\s*$",
+        "Odoo was stopped while working",
+        "The process was interrupted (Ctrl+C, a service stop, or a wrapper timeout) before it finished.",
+        "Check what stopped it; if a test or upgrade was killed by a timeout, run it again with more time.",
+        "server",
+    ),
+    _r(
+        "CODE-NO-TABLE",
+        r"Model [\w.]+ has no table",
+        "Model has no database table",
+        "A model with `_auto = False` (a SQL view) did not create its view, often because `init()` failed or the "
+        "view's SQL uses a column that changed in the new version.",
+        "Check the model's `init()` / SQL view query against the target version's tables.",
+        "code",
+    ),
+    _r(
         "SRV-REGISTRY",
         r"Failed to load registry",
         "Odoo could not load the database",
@@ -445,6 +462,24 @@ RULES: list[Rule] = [
         "config",
     ),
     # --- Tests --------------------------------------------------------------------------------
+    _r(
+        "TEST-HOOT",
+        r"\[HOOT\] Test .{0,300} failed",
+        "A JavaScript unit test (Hoot) failed",
+        "A front-end test written for Odoo's Hoot test framework failed, often because a component, template or "
+        "selector changed in the new version (for example Owl 3 in Odoo 20).",
+        "Run the test in the browser at /web/tests?debug=assets, read the first failing assertion and update the "
+        "component or the test.",
+        "test",
+    ),
+    _r(
+        "TEST-JS-SUMMARY",
+        r"^Some tests failed: see above",
+        "JavaScript test run summary",
+        "Summary line of a front-end test run; see the individual Hoot failures above it.",
+        "Fix the listed Hoot failures.",
+        "test",
+    ),
     _r(
         "TEST-ASSERT",
         r"\bAssertionError\b",

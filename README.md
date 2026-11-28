@@ -60,12 +60,12 @@ At most 5 problems are sent by default (`--explain-limit`).
 
 ## How accurate is it?
 
-Measured on 234 real install-and-test logs from Odoo 19 module builds:
+Measured on real install-and-test logs:
 
-| Check | Result |
-|---|---|
-| Error problems with a known cause | 56/58 (96.6%) |
-| Right culprit module (errors with a traceback) | 51/51 (100%) |
+| Check | Odoo 19 (83 logs of module builds) | Odoo 20 (OCA 19 modules installed on 20) |
+|---|---|---|
+| Error problems with a known cause | 62/66 (93.9%) | 27/28 (96.4%) |
+| Right culprit module (errors with a traceback) | 53/55 (96.4%) | 12/13 (92.3%) |
 
 These logs were also used to write and tune the rules, so treat them as a tuning set, not an unseen test. The first version scored 78% on culprit and 93% on known cause, and the misses led to four fixes. Reproduce with `python evals/gate_logs.py <log folder>`. On Odoo 20, the test was to install 20 OCA modules written for Odoo 19 (version bumped only) on Odoo 20 Community. The first 6 logs turned up the new Odoo 20 breakages: `ir.access` replacing `ir.model.access`/`ir.rule`, missing Python packages, `registry.clear_cache`, `mail.tracking.value` and bare tracebacks. Rules were added for them, so this set is also partly tuning. The scores are in [evals/GATE_LOGS_20.md](evals/GATE_LOGS_20.md).
 
