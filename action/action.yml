@@ -1,0 +1,102 @@
+name: Odoo log doctor
+description: |
+  Explain the problems in an Odoo server log with odoo-log-doctor.
+  Writes an HTML report, adds a problem table to the job summary,
+  uploads the HTML report, and fails the job when problems are found.
+inputs:
+  log:
+    description: Path to the Odoo log file (.log or .gz)
+    required: true
+  level:
+    description: Lowest level to report (ERROR or WARNING)
+    required: false
+    default: ERROR
+  python-version:
+    description: Python version to run the tool with
+    required: false
+    default: "3.12"
+outputs:
+  report-html:
+    description: Path to the HTML report on the runner
+    value: ${{ steps.check.outputs.report-html }}
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install odoo-log-doctor
+      shell: bash
+      run: pip install "$GITHUB_ACTION_PATH/.."
+
+    # Inputs are passed as environment variables, never pasted into the script,
+    # so a crafted input value cannot run its own shell commands.
+    - name: Run odoo-log-doctor
+      id: check
+      shell: bash
+      env:
+        LOG: ${{ inputs.log }}
+        LEVEL: ${{ inputs.level }}
+      run: |
+        set -uo pipefail
+        set +e  # keep going after a failed check, so the report is always written
+        report_dir="${RUNNER_TEMP}/odoo-log-doctor"
+        mkdir -p "$report_dir"
+        echo "report-html=$report_dir/odoo-log-report.html" >> "$GITHUB_OUTPUT"
+        echo "report-json=$report_dir/odoo-log-report.json" >> "$GITHUB_OUTPUT"
+
+        # Text output goes to the log. Its exit code is the result of the job.
+        odoo-log-doctor "$LOG" --level "$LEVEL"
+        code=$?
+        odoo-log-doctor "$LOG" --level "$LEVEL" --format html -o "$report_dir/odoo-log-report.html" || true
+        odoo-log-doctor "$LOG" --level "$LEVEL" --format json -o "$report_dir/odoo-log-report.json" || true
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Job summary
+      if: always()
+      shell: bash
+      env:
+        REPORT_JSON: ${{ steps.check.outputs.report-json }}
+      run: |
+        python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json, os
+
+        print("## Odoo log doctor\n")
+        try:
+            with open(os.environ["REPORT_JSON"], encoding="utf-8") as f:
+                problems = json.load(f)["problems"]
+        except (OSError, ValueError, KeyError):
+            print("No report was written. Check the job log.")
+            raise SystemExit(0)
+
+        def cell(text):
+            return str(text or "-").replace("|", "\\|").replace("\n", " ")
+
+        if not problems:
+            print("No problems found.")
+            raise SystemExit(0)
+
+        shown = problems[:15]
+        print(f"**{len(problems)} problems** (top {len(shown)} shown)\n")
+        print("| Level | Count | Module | Title |")
+        print("|---|---|---|---|")
+        for p in shown:
+            title = p.get("title") or p["summary"]
+            print(f"| {cell(p['level'])} | {p['count']} | {cell(p.get('module'))} | {cell(title)} |")
+        PY
+
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: odoo-log-report
+        path: ${{ steps.check.outputs.report-html }}
+        if-no-files-found: warn
+
+    - name: Pass or fail
+      shell: bash
+      env:
+        EXIT_CODE: ${{ steps.check.outputs.exit-code }}
+      run: exit "${EXIT_CODE:-1}"

@@ -69,6 +69,41 @@ Measured on real install-and-test logs:
 
 These logs were also used to write and tune the rules, so treat them as a tuning set, not an unseen test: on new logs expect lower numbers. An independent code review then found and fixed parser and privacy issues (chained tracebacks, ids splitting groups, more secret types masked). The first version scored 78% on culprit and 93% on known cause, and the misses led to four fixes. Reproduce with `python evals/gate_logs.py <log folder>`. On Odoo 20, the test was to install 20 OCA modules written for Odoo 19 (version bumped only) on Odoo 20 Community. The first 6 logs turned up the new Odoo 20 breakages: `ir.access` replacing `ir.model.access`/`ir.rule`, missing Python packages, `registry.clear_cache`, `mail.tracking.value` and bare tracebacks. Rules were added for them, so this set is also partly tuning. The scores are in [evals/GATE_LOGS_20.md](evals/GATE_LOGS_20.md).
 
+## GitHub Action
+
+Read an Odoo log in CI, for example the output of your module tests. The action installs the tool,
+prints the problems in the job log, adds a table (level, count, module, title; top 15) to the job
+summary, uploads the HTML report, and fails the job when problems are found.
+
+Copy this into `.github/workflows/odoo-log.yml` (the log must exist on the runner, for example from an
+earlier step):
+
+```yaml
+name: Odoo log doctor
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ... a step here that runs your Odoo tests and writes odoo.log ...
+
+      - uses: dhirennarola/odoo-log-doctor/action@main
+        with:
+          log: odoo.log
+          level: ERROR            # or WARNING
+```
+
+Inputs: `log` (path to the log, required), `level` (`ERROR` or `WARNING`, default `ERROR`),
+`python-version` (default `3.12`). See [.github/workflows/example.yml](.github/workflows/example.yml).
+
 ## Need help with the findings?
 
 Rescuing broken Odoo upgrades and failing ERP projects is what I do. [Book a call](https://dhirennarola.com/contact?ref=odoo-log-doctor).

@@ -1,0 +1,22 @@
+name: Example action run
+
+# Runs the action on the sample log. The log has errors on purpose,
+# so the check fails; continue-on-error keeps this workflow green.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./action
+        continue-on-error: true
+        with:
+          log: examples/odoo.log
