@@ -52,6 +52,16 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-IR-ACCESS",
+        r"KeyError: '(ir\.model\.access|ir\.rule)'|model '?(ir\.model\.access|ir\.rule)'? (does not exist|not found)",
+        "ir.model.access / ir.rule were replaced by ir.access",
+        "Odoo 20 has one access model, `ir.access`. Loading `security/ir.model.access.csv` or `ir.rule` records "
+        "fails, so the module cannot install.",
+        "Rename the file to `security/ir.access.csv` with columns `id,name,model_id,group_id/id,operation,domain` "
+        "(operation is a subset of 'crud', e.g. 'r' or 'cru'), and turn record rules into ir.access rows with a domain.",
+        "upgrade",
+    ),
+    _r(
         "UPG-SQL-CONSTRAINTS",
         r"'_sql_constraints' is no longer supported",
         "_sql_constraints is ignored in Odoo 19",
@@ -273,6 +283,15 @@ RULES: list[Rule] = [
         "Users cannot tell the fields apart in filters and exports.",
         "Give each field its own `string`.",
         "code",
+    ),
+    _r(
+        "DEP-EXTERNAL",
+        r"external dependency is not met: [\w.\-<>=!~ ]+",
+        "Python package missing or wrong version",
+        "The module's manifest lists an `external_dependencies` Python package that is not installed in Odoo's "
+        "environment, or not in the required version range.",
+        "Install it in the same virtualenv, e.g. `pip install 'paramiko<4'`, then install the module again.",
+        "config",
     ),
     _r(
         "DEP-MISSING",

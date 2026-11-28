@@ -217,3 +217,11 @@ def test_odoo_root_found_from_traceback_for_any_install_folder():
     )
     (problem,) = diagnose_text(log)
     assert problem.module == "acme_budget"
+
+
+def test_odoo20_access_model_and_external_dependency():
+    assert match("KeyError: 'ir.model.access'").id == "UPG-IR-ACCESS"
+    text = 'odoo.exceptions.UserError: Unable to install module "auto_backup" because an external dependency is not met: paramiko<4.0.0'
+    assert match(text).id == "DEP-EXTERNAL"
+    (problem,) = diagnose_text("\n".join([line("Failed to init"), *tb(CORE, exc=text)]))
+    assert problem.module == "auto_backup"

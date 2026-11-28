@@ -7,3 +7,5 @@ __pycache__/
 .venv/
 .cursor/
 /report*.html
+build/
+dist/

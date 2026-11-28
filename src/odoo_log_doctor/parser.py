@@ -96,7 +96,7 @@ def module_of(entry: Entry, core_markers: tuple[str, ...] = ()) -> str | None:
         m = ADDON_RE.search(path)
         if m and m["module"] not in {"odoo", "addons", "tests"}:
             return m["module"]
-    m = re.search(r'install module "([a-z0-9_]+)" that depends on', entry.text)
+    m = re.search(r'install module "([a-z0-9_]+)"', entry.text)
     if m:
         return m.group(1)
     # ParseError / XML errors mention the file being loaded
