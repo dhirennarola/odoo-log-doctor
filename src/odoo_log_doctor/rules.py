@@ -171,6 +171,15 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "DATA-XMLID",
+        r"No matching record found for external id '[^']*' in field|External ID not found in the system",
+        "Data file points to a record that does not exist",
+        "A CSV or XML data file refers to an external id (group, model, menu...) that is not defined, "
+        "or the module that defines it is not in `depends`.",
+        "Use the full id `module.xml_id` (e.g. `base.group_user`, `model_library_book`) and add its module to `depends`.",
+        "code",
+    ),
+    _r(
         "XML-PARSE",
         r"odoo\.tools\.convert\.ParseError|lxml\.etree\.XMLSyntaxError|XMLSyntaxError",
         "XML data or view file could not be loaded",
