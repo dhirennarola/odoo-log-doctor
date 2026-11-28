@@ -1,0 +1,114 @@
+2026-11-21 22:00:17,582 75818 WARNING ? odoo.tools.config: option without_demo: since 19.0, invalid boolean value: 'all', assume True 
+2026-11-21 22:00:17,798 75818 INFO shop odoo.tests.common: Importing test framework 
+2026-11-21 22:00:17,920 75818 WARNING shop odoo.modules.module: Missing `author` key in manifest for 'autopilot_gate_marker', defaulting to '' 
+2026-11-21 22:00:17,920 75818 WARNING shop odoo.modules.module: Missing `license` key in manifest for 'autopilot_gate_marker', defaulting to LGPL-3 
+2026-11-21 22:00:17,920 75818 WARNING shop odoo.modules.module: Missing `author` key in manifest for 'autopilot_gate_marker', defaulting to '' 
+2026-11-21 22:00:17,920 75818 WARNING shop odoo.modules.module: Missing `license` key in manifest for 'autopilot_gate_marker', defaulting to LGPL-3 
+2026-11-21 22:00:28,639 75818 WARNING shop py.warnings: /opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py:241: DeprecationWarning: Since 19.0, read_group is deprecated. Please use _read_group in the backend code or formatted_read_group for a complete formatted result
+  File "/opt/odoo/odoo19/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo19/odoo/cli/command.py", line 133, in main
+    command().run(args)
+  File "/opt/odoo/odoo19/odoo/cli/server.py", line 127, in run
+    main(args)
+  File "/opt/odoo/odoo19/odoo/cli/server.py", line 118, in main
+    rc = server.start(preload=config['db_name'], stop=stop)
+  File "/opt/odoo/odoo19/odoo/service/server.py", line 1677, in start
+    rc = server.run(preload, stop)
+  File "/opt/odoo/odoo19/odoo/service/server.py", line 714, in run
+    rc = preload_registries(preload)
+  File "/opt/odoo/odoo19/odoo/service/server.py", line 1607, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/opt/odoo/odoo19/odoo/tests/loader.py", line 116, in run_suite
+    suite(results)
+  File "/opt/odoo", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/odoo/odoo19/odoo/tests/suite.py", line 79, in run
+    test(result)
+  File "/opt/odoo", line 690, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/odoo/odoo19/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/opt/odoo/odoo19/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/opt/odoo/custom/ai_credit_meter/tests/test_budget.py", line 49, in test_budget_block_at_100_percent
+    track(self.env, 'openai', feature='block_test', model_name='gpt-4o', cost_estimate=10.0)
+  File "/opt/odoo/custom/ai_credit_meter/tools/track.py", line 18, in track
+    return env['ai.usage.log'].log_usage(
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py", line 156, in log_usage
+    self.env['ai.budget'].sudo().check_before_usage(
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_budget.py", line 93, in check_before_usage
+    spend = self.env['ai.usage.log'].sudo().month_spend(
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py", line 241, in month_spend
+    data = self.sudo().read_group(domain, ['cost_estimate:sum'], [])
+ 
+2026-11-21 22:00:28,644 75818 ERROR shop odoo.addons.ai_credit_meter.tests.test_budget: ERROR: TestAiBudget.test_budget_block_at_100_percent
+Traceback (most recent call last):
+  File "/opt/odoo/custom/ai_credit_meter/tests/test_budget.py", line 49, in test_budget_block_at_100_percent
+    track(self.env, 'openai', feature='block_test', model_name='gpt-4o', cost_estimate=10.0)
+  File "/opt/odoo/custom/ai_credit_meter/tools/track.py", line 18, in track
+    return env['ai.usage.log'].log_usage(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py", line 163, in log_usage
+    self.env['ai.budget'].sudo().after_usage(company, user, feature)
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_budget.py", line 118, in after_usage
+    budget._send_limit_warning(spend, period)
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_budget.py", line 136, in _send_limit_warning
+    users = self.manager_user_ids or self.env.ref('base.group_system').sudo().users
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'res.groups' object has no attribute 'users'
+ 
+2026-11-21 22:00:28,658 75818 ERROR shop odoo.addons.ai_credit_meter.tests.test_budget: ERROR: TestAiBudget.test_budget_warning_at_80_percent
+Traceback (most recent call last):
+  File "/opt/odoo/custom/ai_credit_meter/tests/test_budget.py", line 26, in test_budget_warning_at_80_percent
+    track(
+  File "/opt/odoo/custom/ai_credit_meter/tools/track.py", line 18, in track
+    return env['ai.usage.log'].log_usage(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py", line 163, in log_usage
+    self.env['ai.budget'].sudo().after_usage(company, user, feature)
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_budget.py", line 118, in after_usage
+    budget._send_limit_warning(spend, period)
+  File "/opt/odoo/custom/ai_credit_meter/models/ai_budget.py", line 139, in _send_limit_warning
+    self.activity_schedule(
+  File "/opt/odoo/odoo19/addons/mail/models/mail_activity_mixin.py", line 409, in activity_schedule
+    return self.env['mail.activity'].create(create_vals_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/odoo19/odoo/orm/decorators.py", line 369, in create
+    return method(self, vals_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/odoo19/addons/mail/models/mail_activity.py", line 293, in create
+    other.action_notify()
+  File "/opt/odoo/odoo19/addons/mail/models/mail_activity.py", line 439, in action_notify
+    record.message_notify(
+    ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'ai.budget' object has no attribute 'message_notify'
+ 
+2026-11-21 22:00:28,675 75818 ERROR shop odoo.addons.ai_credit_meter.tests.test_capture: FAIL: TestAiCapture.test_track_creates_log_and_cost
+Traceback (most recent call last):
+  File "/opt/odoo/custom/ai_credit_meter/tests/test_capture.py", line 26, in test_track_creates_log_and_cost
+    self.assertAlmostEqual(log.cost_estimate, 0.0075, places=4)
+AssertionError: 0.02 != 0.0075 within 4 places (0.0125 difference)
+ 
+2026-11-21 22:00:28,889 75818 ERROR shop odoo.addons.ai_credit_meter.tests.test_tour: ERROR: TestAiCreditMeterTour.test_dashboard_tour
+Traceback (most recent call last):
+  File "/opt/odoo/custom/ai_credit_meter/tests/test_tour.py", line 13, in test_dashboard_tour
+    admin.groups_id += self.env.ref('ai_credit_meter.group_ai_credit_meter_manager')
+    ^^^^^^^^^^^^^^^
+AttributeError: 'res.users' object has no attribute 'groups_id'
+ 
+2026-11-21 22:00:28,894 75818 INFO shop odoo.tests.stats: ai_credit_meter: 20 tests 0.26s 727 queries 
+2026-11-21 22:00:28,894 75818 ERROR shop odoo.tests.result: 1 failed, 3 error(s) of 10 tests when loading database 'shop' 
+2026-11-22 00:03:03,962 39652 WARNING ? odoo.tools.config: option without_demo: since 19.0, invalid boolean value: 'all', assume True 
+2026-11-22 00:03:04,109 39652 INFO shop odoo.tests.common: Importing test framework 
+2026-11-22 00:03:04,233 39652 WARNING shop odoo.modules.module: Missing `author` key in manifest for 'autopilot_gate_marker', defaulting to '' 
+2026-11-22 00:03:04,233 39652 WARNING shop odoo.modules.module: Missing `license` key in manifest for 'autopilot_gate_marker', defaulting to LGPL-3 
+2026-11-22 00:03:04,233 39652 WARNING shop odoo.modules.module: Missing `author` key in manifest for 'autopilot_gate_marker', defaulting to '' 
+2026-11-22 00:03:04,233 39652 WARNING shop odoo.modules.module: Missing `license` key in manifest for 'autopilot_gate_marker', defaulting to LGPL-3 
+2026-11-22 00:03:04,891 39652 WARNING shop odoo.registry: Model attribute '_sql_constraints' is no longer supported, please define models.Constraint on the model. 
+2026-11-22 00:03:04,891 39652 WARNING shop odoo.registry: The model collections.chaser.ai.provider.fake has no _description 
+2026-11-22 00:03:04,891 39652 WARNING shop odoo.registry: The model collections.chaser.ai.provider.anthropic has no _description 
+2026-11-22 00:03:23,645 39652 INFO shop odoo.tests.common.requests: request SplitResult(scheme='http', netloc='127.0.0.1:58641', path='/json/version', query='', fragment='') with timeout 3 increased to 10s during tests 
+2026-11-22 00:03:23,741 39652 INFO shop odoo.tests.common.requests: request SplitResult(scheme='http', netloc='127.0.0.1:58641', path='/json', query='', fragment='') with timeout 3 increased to 10s during tests 
+2026-11-22 00:03:26,720 39652 INFO shop odoo.tests.stats: collections_chaser: 19 tests 9.18s 8592 queries 
+2026-11-22 00:03:26,720 39652 INFO shop odoo.tests.result: 0 failed, 0 error(s) of 13 tests when loading database 'shop' 

@@ -1,0 +1,78 @@
+# odoo-log-doctor
+
+> Built by Dhiren Narola, Full-Stack AI Engineer. Want this on your system? [dhirennarola.com/contact](https://dhirennarola.com/contact?ref=odoo-log-doctor)
+
+Turn a long Odoo server log into a short list of problems, each with **what it means**, **which custom module caused it** and **how to fix it**.
+
+- Groups repeats, so 4,000 copies of the same traceback become one line with a count.
+- Finds the culprit module from the traceback. It skips Odoo core and Python libraries, and detects Odoo's install folder by itself.
+- 45+ known causes, including the Odoo 17/18/19 upgrade breakages that teams hit most. Examples: `groups_id` renamed to `group_ids`, `res.groups.users` renamed to `user_ids`, group categories replaced by privileges, `_sql_constraints` ignored, `res.partner.mobile` removed, `attrs` removed, `tree` renamed to `list`, `name_get` removed. Each rename was checked in the Odoo source.
+- Also covers database, access-rights, server and performance problems: unique and not-null violations, serialization conflicts, timeouts, memory limits, wkhtmltopdf, ports, missing Python libraries, missing dependency modules and invalid manifest licences.
+- **Optional AI explanation** for errors no rule knows, on a **free local model** (Ollama) by default. Emails, IP addresses, long numbers, passwords and API keys are masked before anything is sent.
+- Text, JSON or a single HTML report. Reads `.log` and `.log.gz`, or stdin. Exit code 1 when there are errors.
+
+Works with Odoo 14 to 20 logs. The upgrade hints focus on Odoo 17, 18 and 19.
+
+## Install
+
+```bash
+pip install git+https://github.com/dhirennarola/odoo-log-doctor
+```
+
+Python 3.11+, no dependencies.
+
+## Use
+
+```bash
+odoo-log-doctor /var/log/odoo/odoo-server.log
+odoo-log-doctor odoo.log.gz --level ERROR --format html -o report.html
+journalctl -u odoo --since today | odoo-log-doctor -
+odoo-log-doctor odoo.log --explain            # AI for unknown errors (local Ollama)
+```
+
+Example (from a real Odoo 19 test run; paths shortened):
+
+```text
+examples/odoo.log: 5 problems (5 errors), 5 with a known cause
+
+1. [ERROR] x1 in ai_credit_meter: AttributeError: 'res.groups' object has no attribute 'users'
+   res.groups.users was renamed (UPG-GROUP-USERS)
+   Why: Since Odoo 19 the users of a group are `user_ids` (and `all_user_ids` including implied groups).
+   Fix: Replace `group.users` with `group.user_ids` (or `all_user_ids`).
+
+4. [ERROR] x1 in ai_credit_meter: AttributeError: 'res.users' object has no attribute 'groups_id'
+   res.users.groups_id was renamed (UPG-GROUPS-ID)
+   Fix: Replace `groups_id` with `group_ids` in Python, XML views, domains and data files.
+```
+
+See [examples/sample-report.html](examples/sample-report.html) for the HTML report.
+
+### AI with a free or hosted model
+
+```bash
+ollama pull qwen3.5:9b                                   # free, local (default)
+export LOGDOCTOR_AI_BASE=https://api.groq.com/openai/v1   # or any OpenAI-compatible server
+export LOGDOCTOR_AI_MODEL=llama-3.3-70b-versatile
+export LOGDOCTOR_AI_KEY=...
+```
+
+At most 5 problems are sent by default (`--explain-limit`).
+
+## How accurate is it?
+
+Measured on 234 real install-and-test logs from Odoo 19 module builds:
+
+| Check | Result |
+|---|---|
+| Error problems with a known cause | 56/58 (96.6%) |
+| Right culprit module (errors with a traceback) | 51/51 (100%) |
+
+These logs were also used to write and tune the rules, so treat them as a tuning set, not an unseen test. The first version scored 78% on culprit and 93% on known cause, and the misses led to four fixes. Reproduce with `python evals/gate_logs.py <log folder>`. Results on an unseen Odoo 20 set are in [evals/](evals/).
+
+## Need help with the findings?
+
+Rescuing broken Odoo upgrades and failing ERP projects is what I do. [Book a call](https://dhirennarola.com/contact?ref=odoo-log-doctor).
+
+## License
+
+MIT

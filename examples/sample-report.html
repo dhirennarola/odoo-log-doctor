@@ -1,0 +1,88 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Odoo log report</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#16202f;--muted:#5d6778;--line:#e1e5ee;--bad:#c2372f;--warn:#a86a00;--acc:#2456d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1522;--card:#172033;--ink:#e8ecf5;--muted:#9aa5b8;--line:#26324a;
+--bad:#ff7b72;--warn:#e3b341;--acc:#6ea0ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:960px;margin:0 auto;padding:32px 16px}h1{font-size:1.5rem;margin:0 0 4px}.muted{color:var(--muted)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.stat{background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:10px 14px}.stat b{display:block;font-size:1.3rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px}
+h2{font-size:1rem;margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.lvl{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid currentColor}
+.ERROR,.CRITICAL{color:var(--bad)}.WARNING{color:var(--warn)}.mod{color:var(--acc);font-weight:600}
+dl{margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}dt{color:var(--muted)}dd{margin:0}
+details{margin-top:8px}pre{white-space:pre-wrap;font-size:.78rem;overflow-x:auto;background:var(--bg);padding:8px;
+border-radius:6px;max-height:320px}
+</style></head><body><main><h1>Odoo log report</h1><p class='muted'>examples/odoo.log</p><div class='stats'><div class='stat'><b>12</b>problems</div><div class='stat'><b>5</b>errors</div><div class='stat'><b>11</b>with a known cause</div><div class='stat'><b>ai_credit_meter (4)</b>modules with most errors</div></div><section><h2><span class='lvl ERROR'>ERROR</span><span>x1</span><span class='mod'>ai_credit_meter</span><span>res.groups.users was renamed</span></h2><p class='muted'>AttributeError: &#x27;res.groups&#x27; object has no attribute &#x27;users&#x27;</p><dl><dt>Why</dt><dd>Since Odoo 19 the users of a group are `user_ids` (and `all_user_ids` including implied groups).</dd><dt>Fix</dt><dd>Replace `group.users` with `group.user_ids` (or `all_user_ids`).</dd><dt>Seen</dt><dd>2026-11-21 22:00:28 to 2026-11-21 22:00:28</dd></dl><details><summary>Log sample</summary><pre>ERROR: TestAiBudget.test_budget_block_at_100_percent
+Traceback (most recent call last):
+  File &quot;/opt/odoo/custom/ai_credit_meter/tests/test_budget.py&quot;, line 49, in test_budget_block_at_100_percent
+    track(self.env, &#x27;openai&#x27;, feature=&#x27;block_test&#x27;, model_name=&#x27;gpt-4o&#x27;, cost_estimate=10.0)
+  File &quot;/opt/odoo/custom/ai_credit_meter/tools/track.py&quot;, line 18, in track
+    return env[&#x27;ai.usage.log&#x27;].log_usage(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py&quot;, line 163, in log_usage
+    self.env[&#x27;ai.budget&#x27;].sudo().after_usage(company, user, feature)
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_budget.py&quot;, line 118, in after_usage
+    budget._send_limit_warning(spend, period)
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_budget.py&quot;, line 136, in _send_limit_warning
+    users = self.manager_user_ids or self.env.ref(&#x27;base.group_system&#x27;).sudo().users
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;res.groups&#x27; object has no attribute &#x27;users&#x27;</pre></details></section><section><h2><span class='lvl ERROR'>ERROR</span><span>x1</span><span class='mod'>ai_credit_meter</span><span>Method or field no longer exists</span></h2><p class='muted'>AttributeError: &#x27;ai.budget&#x27; object has no attribute &#x27;message_notify&#x27;</p><dl><dt>Why</dt><dd>The code calls a field or method that is not on this model. Often it was renamed in a newer Odoo version, or the model is missing an `_inherit` (for example `mail.thread`).</dd><dt>Fix</dt><dd>Look up the model in the target Odoo version&#x27;s source and use the new name, or add the missing `_inherit`.</dd><dt>Seen</dt><dd>2026-11-21 22:00:28 to 2026-11-21 22:00:28</dd></dl><details><summary>Log sample</summary><pre>ERROR: TestAiBudget.test_budget_warning_at_80_percent
+Traceback (most recent call last):
+  File &quot;/opt/odoo/custom/ai_credit_meter/tests/test_budget.py&quot;, line 26, in test_budget_warning_at_80_percent
+    track(
+  File &quot;/opt/odoo/custom/ai_credit_meter/tools/track.py&quot;, line 18, in track
+    return env[&#x27;ai.usage.log&#x27;].log_usage(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py&quot;, line 163, in log_usage
+    self.env[&#x27;ai.budget&#x27;].sudo().after_usage(company, user, feature)
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_budget.py&quot;, line 118, in after_usage
+    budget._send_limit_warning(spend, period)
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_budget.py&quot;, line 139, in _send_limit_warning
+    self.activity_schedule(
+  File &quot;/opt/odoo/odoo19/addons/mail/models/mail_activity_mixin.py&quot;, line 409, in activity_schedule
+    return self.env[&#x27;mail.activity&#x27;].create(create_vals_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/odoo/odoo19/odoo/orm/decorators.py&quot;, line 369, in create
+    return method(self, vals_list)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/opt/odoo/odoo19/addons/mail/models/mail_activity.py&quot;, line 293, in create
+    other.action_notify()
+  File &quot;/opt/odoo/odoo19/addons/mail/models/mail_activity.py&quot;, line 439, in action_notify
+    record.message_notify(
+    ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: &#x27;ai.budget&#x27; object has no attribute &#x27;message_notify&#x27;</pre></details></section><section><h2><span class='lvl ERROR'>ERROR</span><span>x1</span><span class='mod'>ai_credit_meter</span><span>A test check failed</span></h2><p class='muted'>AssertionError: 0.02 != 0.0075 within 4 places (0.0125 difference)</p><dl><dt>Why</dt><dd>A test expected one result and got another. Either the code changed behaviour or the test is out of date.</dd><dt>Fix</dt><dd>Read the expected vs actual values; fix the code if the behaviour is wrong, otherwise update the test.</dd><dt>Seen</dt><dd>2026-11-21 22:00:28 to 2026-11-21 22:00:28</dd></dl><details><summary>Log sample</summary><pre>FAIL: TestAiCapture.test_track_creates_log_and_cost
+Traceback (most recent call last):
+  File &quot;/opt/odoo/custom/ai_credit_meter/tests/test_capture.py&quot;, line 26, in test_track_creates_log_and_cost
+    self.assertAlmostEqual(log.cost_estimate, 0.0075, places=4)
+AssertionError: 0.02 != 0.0075 within 4 places (0.0125 difference)</pre></details></section><section><h2><span class='lvl ERROR'>ERROR</span><span>x1</span><span class='mod'>ai_credit_meter</span><span>res.users.groups_id was renamed</span></h2><p class='muted'>AttributeError: &#x27;res.users&#x27; object has no attribute &#x27;groups_id&#x27;</p><dl><dt>Why</dt><dd>Since Odoo 19 the user&#x27;s groups field is `group_ids` (and `all_group_ids` for implied groups).</dd><dt>Fix</dt><dd>Replace `groups_id` with `group_ids` in Python, XML views, domains and data files.</dd><dt>Seen</dt><dd>2026-11-21 22:00:28 to 2026-11-21 22:00:28</dd></dl><details><summary>Log sample</summary><pre>ERROR: TestAiCreditMeterTour.test_dashboard_tour
+Traceback (most recent call last):
+  File &quot;/opt/odoo/custom/ai_credit_meter/tests/test_tour.py&quot;, line 13, in test_dashboard_tour
+    admin.groups_id += self.env.ref(&#x27;ai_credit_meter.group_ai_credit_meter_manager&#x27;)
+    ^^^^^^^^^^^^^^^
+AttributeError: &#x27;res.users&#x27; object has no attribute &#x27;groups_id&#x27;</pre></details></section><section><h2><span class='lvl ERROR'>ERROR</span><span>x1</span><span>Test run summary</span></h2><p class='muted'>1 failed, 3 error(s) of 10 tests when loading database &#x27;shop&#x27;</p><dl><dt>Why</dt><dd>Summary line of the test run; see the individual failures above it.</dd><dt>Fix</dt><dd>Fix the listed failures one by one.</dd><dt>Seen</dt><dd>2026-11-21 22:00:28 to 2026-11-21 22:00:28</dd></dl><details><summary>Log sample</summary><pre>1 failed, 3 error(s) of 10 tests when loading database &#x27;shop&#x27;</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x4</span><span class='mod'>autopilot_gate_marker</span><span>Manifest is missing license or author</span></h2><p class='muted'>Missing `author` key in manifest for &#x27;autopilot_gate_marker&#x27;, defaulting to &#x27;&#x27;</p><dl><dt>Why</dt><dd>Odoo falls back to LGPL-3 / empty author and warns on every start.</dd><dt>Fix</dt><dd>Add `&#x27;license&#x27;: &#x27;LGPL-3&#x27;` (or your licence) and `&#x27;author&#x27;` to `__manifest__.py`.</dd><dt>Seen</dt><dd>2026-11-21 22:00:17 to 2026-11-22 00:03:04</dd></dl><details><summary>Log sample</summary><pre>Missing `author` key in manifest for &#x27;autopilot_gate_marker&#x27;, defaulting to &#x27;&#x27;</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x4</span><span class='mod'>autopilot_gate_marker</span><span>Manifest is missing license or author</span></h2><p class='muted'>Missing `license` key in manifest for &#x27;autopilot_gate_marker&#x27;, defaulting to LGPL-3</p><dl><dt>Why</dt><dd>Odoo falls back to LGPL-3 / empty author and warns on every start.</dd><dt>Fix</dt><dd>Add `&#x27;license&#x27;: &#x27;LGPL-3&#x27;` (or your licence) and `&#x27;author&#x27;` to `__manifest__.py`.</dd><dt>Seen</dt><dd>2026-11-21 22:00:17 to 2026-11-22 00:03:04</dd></dl><details><summary>Log sample</summary><pre>Missing `license` key in manifest for &#x27;autopilot_gate_marker&#x27;, defaulting to LGPL-3</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x2</span><span>option without_demo: since 19.0, invalid boolean value: &#x27;all&#x27;, assume True</span></h2><p class='muted'>option without_demo: since 19.0, invalid boolean value: &#x27;all&#x27;, assume True</p><dl><dt>Seen</dt><dd>2026-11-21 22:00:17 to 2026-11-22 00:03:03</dd></dl><details><summary>Log sample</summary><pre>option without_demo: since 19.0, invalid boolean value: &#x27;all&#x27;, assume True</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x1</span><span class='mod'>ai_credit_meter</span><span>read_group() is deprecated</span></h2><p class='muted'>/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py:241: DeprecationWarning: Since 19.0, read_group is deprecated. Please use _read_group in the backend code or formatted_read_group for a complete formatted result</p><dl><dt>Why</dt><dd>Odoo 19 deprecates `read_group` in favour of `_read_group` / `formatted_read_group`.</dd><dt>Fix</dt><dd>Use `_read_group(domain, groupby, aggregates)` in Python code.</dd><dt>Seen</dt><dd>2026-11-21 22:00:28 to 2026-11-21 22:00:28</dd></dl><details><summary>Log sample</summary><pre>/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py:241: DeprecationWarning: Since 19.0, read_group is deprecated. Please use _read_group in the backend code or formatted_read_group for a complete formatted result
+    rc = preload_registries(preload)
+  File &quot;/opt/odoo/odoo19/odoo/service/server.py&quot;, line 1607, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File &quot;/opt/odoo/odoo19/odoo/tests/loader.py&quot;, line 116, in run_suite
+    suite(results)
+  File &quot;/opt/odoo&quot;, line 84, in __call__
+    return self.run(*args, **kwds)
+  File &quot;/opt/odoo/odoo19/odoo/tests/suite.py&quot;, line 79, in run
+    test(result)
+  File &quot;/opt/odoo&quot;, line 690, in __call__
+    return self.run(*args, **kwds)
+  File &quot;/opt/odoo/odoo19/odoo/tests/case.py&quot;, line 216, in run
+    self._callTestMethod(testMethod)
+  File &quot;/opt/odoo/odoo19/odoo/tests/case.py&quot;, line 184, in _callTestMethod
+    method()
+  File &quot;/opt/odoo/custom/ai_credit_meter/tests/test_budget.py&quot;, line 49, in test_budget_block_at_100_percent
+    track(self.env, &#x27;openai&#x27;, feature=&#x27;block_test&#x27;, model_name=&#x27;gpt-4o&#x27;, cost_estimate=10.0)
+  File &quot;/opt/odoo/custom/ai_credit_meter/tools/track.py&quot;, line 18, in track
+    return env[&#x27;ai.usage.log&#x27;].log_usage(
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py&quot;, line 156, in log_usage
+    self.env[&#x27;ai.budget&#x27;].sudo().check_before_usage(
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_budget.py&quot;, line 93, in check_before_usage
+    spend = self.env[&#x27;ai.usage.log&#x27;].sudo().month_spend(
+  File &quot;/opt/odoo/custom/ai_credit_meter/models/ai_usage_log.py&quot;, line 241, in month_spend
+    data = self.sudo().read_group(domain, [&#x27;cost_estimate:sum&#x27;], [])</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x1</span><span>_sql_constraints is ignored in Odoo 19</span></h2><p class='muted'>Model attribute &#x27;_sql_constraints&#x27; is no longer supported, please define models.Constraint on the model.</p><dl><dt>Why</dt><dd>Odoo 19 no longer reads `_sql_constraints`, so your unique/check constraints are silently not created.</dd><dt>Fix</dt><dd>Define each one as `_name_uniq = models.Constraint(&#x27;UNIQUE(name)&#x27;, &#x27;message&#x27;)` on the model.</dd><dt>Seen</dt><dd>2026-11-22 00:03:04 to 2026-11-22 00:03:04</dd></dl><details><summary>Log sample</summary><pre>Model attribute &#x27;_sql_constraints&#x27; is no longer supported, please define models.Constraint on the model.</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x1</span><span>Model has no _description</span></h2><p class='muted'>The model collections.chaser.ai.provider.fake has no _description</p><dl><dt>Why</dt><dd>Every model should set `_description`; Odoo warns on each start-up.</dd><dt>Fix</dt><dd>Add `_description = &#x27;Readable name&#x27;` to the model class.</dd><dt>Seen</dt><dd>2026-11-22 00:03:04 to 2026-11-22 00:03:04</dd></dl><details><summary>Log sample</summary><pre>The model collections.chaser.ai.provider.fake has no _description</pre></details></section><section><h2><span class='lvl WARNING'>WARNING</span><span>x1</span><span>Model has no _description</span></h2><p class='muted'>The model collections.chaser.ai.provider.anthropic has no _description</p><dl><dt>Why</dt><dd>Every model should set `_description`; Odoo warns on each start-up.</dd><dt>Fix</dt><dd>Add `_description = &#x27;Readable name&#x27;` to the model class.</dd><dt>Seen</dt><dd>2026-11-22 00:03:04 to 2026-11-22 00:03:04</dd></dl><details><summary>Log sample</summary><pre>The model collections.chaser.ai.provider.anthropic has no _description</pre></details></section><p class='muted'>Made with odoo-log-doctor. Need help fixing these? <a href='https://dhirennarola.com/contact?ref=odoo-log-doctor'>dhirennarola.com</a></p></main></body></html>
