@@ -20,6 +20,8 @@ def to_text(problems: list[Problem], source: str) -> str:
             out.append(f"   {p.rule.title} ({p.rule.id})")
             out.append(f"   Why: {p.rule.cause}")
             out.append(f"   Fix: {p.rule.fix}")
+        for text, n in p.follow_ups.items():
+            out.append(f"   Follow-up of this error: {text[:120]} (x{n})")
         if p.explanation:
             out.extend("   AI: " + row for row in p.explanation.splitlines() if row.strip())
         out.append("")
@@ -70,6 +72,8 @@ def to_html(problems: list[Problem], source: str) -> str:
         parts.append(f"<p class='muted'>{escape(p.summary[:300])}</p><dl>")
         if p.rule:
             parts.append(f"<dt>Why</dt><dd>{escape(p.rule.cause)}</dd><dt>Fix</dt><dd>{escape(p.rule.fix)}</dd>")
+        for text, n in p.follow_ups.items():
+            parts.append(f"<dt>Follow-up</dt><dd>{escape(text[:200])} (x{n})</dd>")
         if p.explanation:
             parts.append(f"<dt>AI</dt><dd>{escape(p.explanation)}</dd>")
         parts.append(f"<dt>Seen</dt><dd>{escape(p.first)} to {escape(p.last)}</dd></dl>")

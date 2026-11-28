@@ -164,8 +164,8 @@ def module_of(entry: Entry, core_markers: tuple[str, ...] = ()) -> str | None:
     m = re.search(r'(?:install|load) module "?([a-z0-9_]+)"?', entry.text)
     if m:
         return m.group(1)
-    # ParseError / XML errors mention the file being loaded
-    m = re.search(r"/([a-z0-9_]+)/(?:views|security|data|report|wizard)/[\w.\-]+\.xml", entry.text)
+    # ParseError / FileNotFoundError messages mention the data file being loaded
+    m = re.search(r"/([a-z0-9_]+)/(?:views?|security|data|report|wizard)/[\w.\-]+\.(?:xml|csv)", entry.text)
     if m:
         return m.group(1)
     parts = entry.logger.split(".")

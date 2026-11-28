@@ -1,6 +1,6 @@
 # odoo-log-doctor on real install-gate logs
 
-Logs: Odoo 19 install-gate logs
+Logs: /Users/dhiren/code/products/upgrade-autopilot/build/gate/19.0
 
 - ERROR problems (excluding summary lines): **64**
 - With a known cause: **64/64** (100.0%)

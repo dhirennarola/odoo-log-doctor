@@ -333,3 +333,94 @@ def test_review_mask_more_secrets():
         "470 12 34",
     ):
         assert secret not in masked, secret
+
+
+def test_culprit_is_deepest_custom_module_not_first():
+    # sale_extra calls helper_mod, which raises: the error starts in helper_mod.
+    log = "\n".join(
+        [
+            line("boom"),
+            *tb(
+                "/opt/odoo/custom/sale_extra/models/sale.py",
+                "/opt/odoo/odoo/orm/models.py",
+                "/opt/odoo/custom/helper_mod/models/util.py",
+                "/opt/odoo/odoo/orm/fields.py",
+                exc="ValueError: bad",
+            ),
+        ]
+    )
+    assert diagnose_text(log)[0].module == "helper_mod"
+
+
+def test_culprit_custom_frame_nearest_the_raise_when_core_raises():
+    # Custom code calls core, and core raises: blame the last custom frame.
+    log = "\n".join(
+        [
+            line("boom"),
+            *tb(
+                "/opt/odoo/custom/first_mod/models/a.py",
+                "/opt/odoo/custom/second_mod/models/b.py",
+                "/opt/odoo/odoo/orm/models.py",
+                "/opt/odoo/odoo/sql_db.py",
+                exc="psycopg2.errors.UndefinedColumn: column x",
+            ),
+        ]
+    )
+    assert diagnose_text(log)[0].module == "second_mod"
+
+
+def test_culprit_from_data_file_path_in_message():
+    log = "\n".join(
+        [
+            line("boom"),
+            *tb(
+                "/opt/odoo/odoo/tools/convert.py",
+                exc="FileNotFoundError: [Errno 2] No such file: '/tmp/x/my_mod/security/ir.model.access.csv'",
+            ),
+        ]
+    )
+    assert diagnose_text(log)[0].module == "my_mod"
+
+
+REGISTRY_LOG = [
+    "2026-11-28 19:20:31,951 1 ERROR db1 odoo.registry: Failed to load registry",
+    "2026-11-28 19:20:31,951 1 CRITICAL db1 odoo.service.server: Failed to initialize database `db1`.",
+    "Traceback (most recent call last):",
+    '  File "/opt/odoo/custom/my_mod/models/a.py", line 3, in f',
+    "    x()",
+    "ParseError: while parsing /opt/odoo/custom/my_mod/views/a.xml:7",
+]
+
+
+def test_registry_followups_are_linked_to_the_real_error():
+    problems = diagnose_text("\n".join(REGISTRY_LOG))
+    assert len(problems) == 1
+    assert problems[0].module == "my_mod"
+    assert problems[0].follow_ups == {"Failed to load registry": 1}
+    assert "Follow-up" in to_text(problems, "x")
+
+
+def test_registry_followup_after_the_traceback_is_linked_too():
+    log = [
+        "2026-11-28 19:20:30,000 1 ERROR db1 odoo.addons.my_mod.models.a: boom",
+        "Traceback (most recent call last):",
+        '  File "/opt/odoo/custom/my_mod/models/a.py", line 3, in f',
+        "    x()",
+        "ImportError: nope",
+        "2026-11-28 19:20:31,000 1 ERROR db1 odoo.registry: Failed to load registry",
+    ]
+    problems = diagnose_text("\n".join(log))
+    assert len(problems) == 1
+    assert problems[0].follow_ups == {"Failed to load registry": 1}
+
+
+def test_registry_followup_without_a_real_error_stays_visible():
+    log = "2026-11-28 19:20:31,951 1 ERROR db1 odoo.registry: Failed to load registry"
+    problems = diagnose_text(log)
+    assert len(problems) == 1 and problems[0].rule.id == "SRV-REGISTRY"
+
+
+def test_registry_followup_does_not_link_across_databases():
+    other = REGISTRY_LOG[0].replace("db1", "db2")
+    problems = diagnose_text("\n".join([other, *REGISTRY_LOG[1:]]))
+    assert len(problems) == 2

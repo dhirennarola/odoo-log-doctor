@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- When Odoo fails to load the registry, "Failed to load registry" and "Failed to initialize database" are now shown under the real error instead of as separate problems (`follow_ups` in JSON).
+- The culprit is also found from data file paths in the message (`.csv` files and a `view/` folder), for errors with no module frame in the traceback.
+
 ## 0.1.0 (29 Nov 2026)
 
 - First release: log parsing and grouping, culprit module, known causes incl. Odoo 17-19 upgrade breakages, text/JSON/HTML reports, optional AI explanation on a local model with personal data masked.
