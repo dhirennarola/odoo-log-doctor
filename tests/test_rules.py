@@ -10,3 +10,8 @@ def test_odoo20_binary_value_and_is_small():
 
 def test_odoo20_attachment_datas():
     assert match("AttributeError: 'ir.attachment' object has no attribute 'datas'").id == "UPG-ATTACHMENT-DATAS"
+
+
+def test_odoo20_create_column_type():
+    text = 'psycopg2.errors.UndefinedObject: type "boolean" does not exist'
+    assert match(text).id == "UPG-CREATE-COLUMN-TYPE"

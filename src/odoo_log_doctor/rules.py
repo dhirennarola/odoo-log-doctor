@@ -68,6 +68,15 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-CREATE-COLUMN-TYPE",
+        r'type "(boolean|integer|varchar|text|numeric|date|timestamp|jsonb|int4|float8)" does not exist',
+        "create_column got a plain string type",
+        "Odoo 20's `odoo.tools.sql.create_column` quotes a plain string type as a name, so PostgreSQL looks for "
+        'a type called "boolean" (with quotes) and fails. This usually comes from a pre_init or migration hook.',
+        'Pass the type as SQL: `create_column(cr, table, column, SQL("boolean"))`.',
+        "upgrade",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
