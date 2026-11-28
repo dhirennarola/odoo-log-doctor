@@ -78,6 +78,16 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-OWL",
+        r"OwlError: ",
+        "Front-end component crashed (Owl)",
+        "An Owl component or template failed in the browser. After an upgrade this is usually an API change in the "
+        "web client, for example Owl 3 in Odoo 20 (refs, props, t-call and component patches changed).",
+        "Run Odoo's own upgrade_code owl3-migration script on a copy (dry run) or compare the patched component with "
+        "the target version's source; fix the ref/prop named in the error.",
+        "upgrade",
+    ),
+    _r(
         "UPG-IR-ACCESS",
         r"KeyError: '(ir\.model\.access|ir\.rule)'|model '?(ir\.model\.access|ir\.rule)'? (does not exist|not found)",
         "ir.model.access / ir.rule were replaced by ir.access",
