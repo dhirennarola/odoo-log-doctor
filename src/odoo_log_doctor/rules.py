@@ -60,6 +60,14 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-ATTACHMENT-DATAS",
+        r"'ir\.attachment' object has no attribute 'datas'|Invalid field 'datas' on model 'ir\.attachment'",
+        "ir.attachment.datas was removed",
+        "Odoo 20 removed the `datas` field of `ir.attachment` (only `raw` and `db_datas` are left).",
+        "Read and write `raw`. Reading gives a `BinaryValue`: its bytes are in `.content`.",
+        "upgrade",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
