@@ -60,6 +60,24 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-TRACKING-VALUE",
+        r"Model 'mail\.tracking\.value' does not exist",
+        "mail.tracking.value was removed",
+        "Odoo 20 no longer has the `mail.tracking.value` model; field tracking is stored differently.",
+        "Remove the `_inherit = 'mail.tracking.value'` class and port the logic to the 20 tracking code "
+        "(see mail/models/mail_track_mixin.py and mail_message.py).",
+        "upgrade",
+    ),
+    _r(
+        "UPG-MODEL-REMOVED",
+        r"Model '[\w.]+' does not exist in registry",
+        "Module extends a model that no longer exists",
+        "A class uses `_inherit` on a model that was renamed or removed in this Odoo version, or its module is not "
+        "in `depends`.",
+        "Search the target Odoo source for the model; add the right module to `depends` or port to the new model.",
+        "upgrade",
+    ),
+    _r(
         "UPG-IR-ACCESS",
         r"KeyError: '(ir\.model\.access|ir\.rule)'|model '?(ir\.model\.access|ir\.rule)'? (does not exist|not found)",
         "ir.model.access / ir.rule were replaced by ir.access",
