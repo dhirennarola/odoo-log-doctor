@@ -12,9 +12,10 @@ LINE_RE = re.compile(
     r"(?P<level>DEBUG|INFO|WARNING|ERROR|CRITICAL) (?P<db>\S+) (?P<logger>[\w.\-]+): ?(?P<message>.*)$"
 )
 FRAME_RE = re.compile(r'^\s*File "(?P<path>[^"]+)", line (?P<line>\d+), in (?P<func>.+)$')
-EXC_RE = re.compile(
-    r"^(?P<type>[A-Za-z_][\w.]*(?:Error|Exception|Warning|Exit|Interrupt|Violation)\b)(?::\s?(?P<msg>.*))?$"
-)
+# The final "SomeType: message" line of a traceback: a dotted name whose last part is CamelCase
+# (UniqueViolation, AccessDenied, KeyboardInterrupt, StopIteration, ...).
+EXC_RE = re.compile(r"^(?P<type>(?:[A-Za-z_]\w*\.)*[A-Z]\w*)(?::\s?(?P<msg>.*))?$")
+MAX_EXTRA = 400  # keep the first and last lines of a huge entry, so memory and time stay bounded
 ODOO_ROOT_RE = re.compile(r"^(.*/)odoo/(?:orm|models|fields|api|http|service|modules|tools|sql_db|tests)\b")
 ADDON_RE = re.compile(
     r"/(?P<module>[a-z0-9_]+)/(?:models|controllers|wizard|wizards|report|tests|tools|lib|"
@@ -50,14 +51,25 @@ class Entry:
 
     @property
     def exception(self) -> tuple[str, str] | None:
-        """The last 'SomeError: message' line of the traceback, if any (with its follow-on lines)."""
+        """The 'SomeError: message' line right after the last traceback frame (with its follow-on lines).
+
+        Taking the line after the *last* frame gives the final error of a chained traceback
+        ("During handling of the above exception ...") and ignores look-alike lines such as
+        "Model: 'Model Access'" in ordinary messages.
+        """
         rows = self.extra
-        for i in range(len(rows) - 1, -1, -1):
+        last_frame = max((i for i, r in enumerate(rows) if FRAME_RE.match(r)), default=None)
+        if last_frame is None:
+            return None
+        for i in range(last_frame + 1, len(rows)):
+            if rows[i].startswith(" "):
+                continue  # source line and ^^^^ markers under the frame
             m = EXC_RE.match(rows[i].strip())
-            if m and not rows[i].startswith(" "):
+            if m:
                 tail = " ".join(r.strip() for r in rows[i + 1 : i + 6] if r.strip())
                 msg = (m["msg"] or "").strip()
                 return m["type"], (msg + (" " + tail if tail else "")).strip()
+            break
         return None
 
     @property
@@ -75,13 +87,16 @@ def parse_lines(lines: Iterable[str]) -> Iterator[Entry]:
                 yield current
             current = Entry(m["time"], int(m["pid"]), m["level"], m["db"], m["logger"], m["message"].rstrip())
         elif line.startswith("Traceback (most recent call last)") and (
-            current is None or current.level in ("INFO", "DEBUG")
+            current is None or (current.level in ("INFO", "DEBUG") and current.extra)
         ):
+            # Directly after an INFO line (logged with exc_info) the traceback belongs to that line.
             # A crash outside the logger (for example at start-up) prints a bare traceback.
             if current:
                 yield current
             current = Entry("", 0, "CRITICAL", "", "python", "Uncaught exception (not logged by Odoo)", [line])
         elif current is not None and line.strip():
+            if len(current.extra) >= MAX_EXTRA:
+                del current.extra[100]  # drop from the middle: keep the start and the latest lines
             current.extra.append(line)
     if current:
         yield current
@@ -129,7 +144,17 @@ def module_of(entry: Entry, core_markers: tuple[str, ...] = ()) -> str | None:
     paths = [frame.path.replace("\\", "/") for frame in entry.frames]
     # Find Odoo's own install folder from frames inside the ORM/server code, e.g. /opt/odoo19/odoo/orm/models.py
     roots = {m.group(1) for p in paths if (m := ODOO_ROOT_RE.search(p))}
-    core = ("/site-packages/", "/dist-packages/", "/lib/python", "/odoo/addons/", "/odoo/odoo/", *roots, *core_markers)
+    # Core is <root>/odoo/ and <root>/addons/, not everything under <root>: custom addons may live there too.
+    core_dirs = tuple(f"{root}{sub}/" for root in roots for sub in ("odoo", "addons"))
+    core = (
+        "/site-packages/",
+        "/dist-packages/",
+        "/lib/python",
+        "/odoo/addons/",
+        "/odoo/odoo/",
+        *core_dirs,
+        *core_markers,
+    )
     for path in reversed(paths):
         if not path.endswith(".py") or any(marker in path for marker in core):  # skip core, libraries, .pyx
             continue

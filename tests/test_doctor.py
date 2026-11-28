@@ -238,3 +238,98 @@ def test_bare_traceback_without_log_header():
     )
     (problem,) = diagnose_text(text)
     assert problem.level == "CRITICAL" and problem.rule.id == "DB-AUTH"
+
+
+def test_review_loading_errors_are_kept():
+    log = line(
+        "Some modules are not loaded, some dependencies or manifest may be missing: ['x']",
+        logger="odoo.modules.loading",
+    )
+    assert len(diagnose_text(log)) == 1
+    assert diagnose_text(line("Transient module states were reset", lvl="WARNING", logger="odoo.modules.loading")) == []
+
+
+def test_review_info_with_exc_info_is_not_critical():
+    log = "\n".join([line("retrying after failure", lvl="INFO"), *tb(CUSTOM, exc="ValueError: boom")])
+    assert diagnose_text(log) == []
+
+
+def test_review_grouping_normalises_ids_and_keys_but_splits_modules():
+    log = "\n".join(
+        [
+            line("x"),
+            *tb(CUSTOM, exc="UserError: Order 'S00042' is locked"),
+            line("x"),
+            *tb(CUSTOM, exc="UserError: Order 'S00043' is locked"),
+            line("x"),
+            *tb(
+                CUSTOM,
+                exc='UniqueViolation: duplicate key value violates unique constraint "u" '
+                "DETAIL:  Key (email)=(a@x.com) already exists.",
+            ),
+            line("x"),
+            *tb(
+                CUSTOM,
+                exc='UniqueViolation: duplicate key value violates unique constraint "u" '
+                "DETAIL:  Key (email)=(b@x.com) already exists.",
+            ),
+            line("x"),
+            *tb("/opt/custom/other_mod/models/a.py", exc="UserError: Order 'S00042' is locked"),
+        ]
+    )
+    counts = sorted(p.count for p in diagnose_text(log))
+    assert counts == [1, 2, 2]
+
+
+def test_review_chained_traceback_uses_final_error():
+    log = "\n".join(
+        [
+            line("boom"),
+            *tb(CUSTOM, exc="KeyError: 'foo'"),
+            "",
+            "During handling of the above exception, another exception occurred:",
+            "",
+            *tb(CUSTOM, exc='psycopg2.errors.UndefinedColumn: column "x" does not exist'),
+        ]
+    )
+    (problem,) = diagnose_text(log)
+    assert problem.summary.startswith("UndefinedColumn")
+
+
+def test_review_custom_addons_inside_odoo_root():
+    log = "\n".join(
+        [line("boom"), *tb("/opt/odoo/custom/my_mod/models/a.py", "/opt/odoo/odoo/orm/models.py", exc="ValueError: x")]
+    )
+    assert diagnose_text(log)[0].module == "my_mod"
+
+
+def test_review_rule_precision():
+    assert match("AttributeError: 'NoneType' object has no attribute 'id'").id != "UPG-NO-ATTRIBUTE"
+    assert match("odoo.exceptions.UserError: This payment method is deprecated").id == "CODE-USERERROR"
+    assert match("TypeError: Cannot read properties of undefined (reading 'x')").id == "JS-ERROR"
+    assert match("message\nKeyboardInterrupt").id == "SRV-INTERRUPT"
+    assert match("ERROR: setUpClass (x.Test)\nAssertionError: 1 != 2").id == "TEST-SETUP"
+
+
+def test_review_mask_more_secrets():
+    text = (
+        'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc client_secret": "abcdEFGH12345678" '
+        "password = 'my secret pass' session_id=deadbeefcafe postgresql://odoo:Pa55w0rd@db:5432/x "
+        "2001:db8::ff00:42:8329 Key (name)=(Acme Trading LLC) AKIAABCDEFGHIJKLMNOP /home/alice/odoo "
+        "BE71096123456769 +32 470 12 34 56"
+    )
+    masked = mask(text)
+    for secret in (
+        "eyJhbGci",
+        "abcdEFGH12345678",
+        "my secret pass",
+        "deadbeefcafe",
+        "Pa55w0rd",
+        "2001:db8",
+        "Acme Trading",
+        "AKIAABCDEFGHIJKLMNOP",
+        "alice",
+        "BE71096123456769",
+        "470 12 34",
+    ):
+        assert secret not in masked, secret

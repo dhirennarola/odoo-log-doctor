@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "odoo-log-doctor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Explain the problems in an Odoo server log: group repeats, find the culprit module, give the cause and fix"
 readme = "README.md"
 license = { text = "MIT" }

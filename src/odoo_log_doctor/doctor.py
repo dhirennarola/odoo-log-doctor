@@ -16,7 +16,8 @@ VOLATILE = [
     (re.compile(r"/[\w./\-]*autopilot_addons_\w+/"), "/addons/"),  # temp folders from install runs
     (re.compile(r"0x[0-9a-f]+"), "0x…"),
     (re.compile(r"\b[0-9a-f]{6,}\b"), "…"),
-    (re.compile(r"(?<![\w.])\d+(\.\d+)?"), "N"),
+    (re.compile(r"\d+(\.\d+)?"), "N"),  # also inside ids such as 'S00042' or 'name12'
+    (re.compile(r"Key \(([^)]*)\)=\([^)]*\)"), r"Key (\1)=(…)"),  # PostgreSQL duplicate-key detail
     # Mask quoted free text (values), but keep quoted identifiers such as field and model names.
     (re.compile(r"'(?![\w.]+')[^']{0,80}'"), "'…'"),
     (re.compile(r'"(?![\w.]+")[^"]{0,80}"'), '"…"'),
@@ -30,7 +31,7 @@ def signature(entry: Entry) -> str:
     logger = re.sub(r"^odoo\.addons\.(\w+)\..*", r"odoo.addons.\1", entry.logger)
     for pattern, repl in VOLATILE:
         base = pattern.sub(repl, base)
-    return f"{entry.level}|{logger}|{base}"
+    return f"{entry.level}|{logger}|{module_of(entry)}|{base}"
 
 
 @dataclass
@@ -80,7 +81,7 @@ def diagnose(lines: Iterable[str], min_level: str = "WARNING") -> list[Problem]:
     groups: dict[str, Problem] = {}
     for entry in parse_lines(lines):
         rank = LEVEL_RANK.get(entry.level)
-        if rank is None or rank > limit or entry.logger.startswith(NOISE_LOGGERS):
+        if rank is None or rank > limit or (entry.level == "WARNING" and entry.logger.startswith(NOISE_LOGGERS)):
             continue
         key = signature(entry)
         problem = groups.get(key)

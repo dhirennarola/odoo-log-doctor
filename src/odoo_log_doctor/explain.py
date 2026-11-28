@@ -24,11 +24,31 @@ SYSTEM = (
     "upgrade issue, say which API changed. Do not invent file names that are not in the traceback."
 )
 MASKS = [
+    (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 <hidden>"),
+    (re.compile(r"(?i)([a-z]+://)[^\s:/@]+:[^\s@/]+@"), r"\1<user>:<hidden>@"),  # credentials in URLs
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "<email>"),
     (re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b"), "<ip>"),
-    (re.compile(r"(?i)(password|passwd|secret|token|api[_-]?key)\s*[=:]\s*\S+"), r"\1=<hidden>"),
-    (re.compile(r"\b(?:sk|pk|ghp|xox[bp])[-_][A-Za-z0-9_-]{10,}\b"), "<key>"),
-    (re.compile(r"\b\d{9,}\b"), "<number>"),
+    # IPv6: the short "::" form, or 6-8 groups (clock times like 10:15:00 have only 3).
+    (
+        re.compile(
+            r"(?<![\w:])(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?(?![\w:])"
+            r"|(?<![\w:])(?:[0-9a-f]{1,4}:){5,7}[0-9a-f]{1,4}(?![\w:])",
+            re.I,
+        ),
+        "<ip>",
+    ),
+    (
+        re.compile(
+            r"""(?i)(["']?(?:password|passwd|pwd|secret|client_secret|token|access_token|api[_-]?key|session_id)["']?)"""
+            r"""\s*[=:]\s*(?:"[^"]*"|'[^']*'|\S+)"""
+        ),
+        r"\1=<hidden>",
+    ),
+    (re.compile(r"\b(?:sk|pk|ghp|xox[bp])[-_][A-Za-z0-9_-]{10,}\b|\bAKIA[0-9A-Z]{16}\b"), "<key>"),
+    (re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b"), "<iban>"),
+    (re.compile(r"\+?\d[\d ()-]{8,}\d"), "<number>"),
+    (re.compile(r"Key \(([^)]*)\)=\([^)]*\)"), r"Key (\1)=(<value>)"),
+    (re.compile(r"/(?:home|Users)/[^/\s]+"), "/home/<user>"),
 ]
 
 

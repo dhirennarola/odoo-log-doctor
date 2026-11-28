@@ -2,5 +2,5 @@
 
 from .doctor import Problem, diagnose, diagnose_text
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Problem", "__version__", "diagnose", "diagnose_text"]

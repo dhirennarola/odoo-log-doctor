@@ -22,7 +22,7 @@ class Rule:
 
 
 def _r(id: str, pattern: str, title: str, cause: str, fix: str, category: str) -> Rule:
-    return Rule(id, re.compile(pattern, re.S | re.I), title, cause, fix, category)
+    return Rule(id, re.compile(pattern, re.S | re.I | re.M), title, cause, fix, category)
 
 
 RULES: list[Rule] = [
@@ -138,8 +138,17 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "CODE-EMPTY-VALUE",
+        r"AttributeError: '(?:NoneType|bool)' object has no attribute",
+        "A value was empty",
+        "The code used a field or record that was empty (None or False), for example a Many2one with no value "
+        "or a search that found nothing.",
+        "Check the value before using it (`if record.partner_id:`), or make sure the data is set.",
+        "code",
+    ),
+    _r(
         "UPG-NO-ATTRIBUTE",
-        r"AttributeError: ('[\w.]+' object|module '[\w.]+') has no attribute '\w+'",
+        r"AttributeError: ('(?!NoneType'|bool')[\w.]+' object|module '[\w.]+') has no attribute '\w+'",
         "Method or field no longer exists",
         "The code calls a field or method that is not on this model. Often it was renamed in a newer Odoo "
         "version, or the model is missing an `_inherit` (for example `mail.thread`).",
@@ -232,8 +241,25 @@ RULES: list[Rule] = [
         "performance",
     ),
     _r(
+        "DB-READONLY",
+        r"ReadOnlySqlTransaction|cannot execute \w+ in a read-only transaction|read/write test cursor from a readonly one",
+        "Write attempted in a read-only transaction",
+        "Code wrote to the database during a request or job that Odoo runs read-only (for example a route with "
+        "`readonly=True`, or a read-only replica).",
+        "Do the write in a separate request or cursor, or remove `readonly=True` from that route.",
+        "data",
+    ),
+    _r(
+        "DATA-FILE-MISSING",
+        r"FileNotFoundError: .{0,40}No such file or directory: '[^']+\.(?:xml|csv)'",
+        "Manifest lists a file that does not exist",
+        "A file in the manifest's `data` or `demo` list is missing or misspelt.",
+        "Fix the path in `__manifest__.py`, or add the file.",
+        "code",
+    ),
+    _r(
         "DB-BAD-QUERY",
-        r"^bad query:|odoo\.sql_db: bad query",
+        r"^bad query:",
         "SQL query failed",
         "Raw SQL or an ORM call produced a query PostgreSQL rejected; the next error lines say why.",
         "Read the PostgreSQL error after this line; check raw SQL, column names and types.",
@@ -282,6 +308,24 @@ RULES: list[Rule] = [
     ),
     # --- Code quality warnings ----------------------------------------------------------------
     _r(
+        "TEST-SETUP",
+        r"ERROR: setUpClass|setUpClass.{0,40}Error",
+        "Test set-up failed",
+        "The shared set-up of a test class crashed, so none of its tests ran.",
+        "Fix the error in `setUpClass` first; often missing demo data or a renamed field.",
+        "test",
+    ),
+    _r(
+        "JS-ERROR",
+        r"TypeError: (?:Cannot read propert|Cannot set propert|[\w.$]+ is not a function|[\w.$]+ is undefined)"
+        r"|ReferenceError: \w+ is not defined",
+        "JavaScript error in the browser",
+        "Front-end code used something that does not exist, often a component, service or prop that changed in "
+        "the new version.",
+        "Open the page with ?debug=assets, read the stack trace in the browser console and fix the named file.",
+        "code",
+    ),
+    _r(
         "CODE-NO-DESCRIPTION",
         r"The model [\w.]+ has no _description",
         "Model has no _description",
@@ -307,7 +351,7 @@ RULES: list[Rule] = [
     ),
     _r(
         "CODE-DEPRECATED",
-        r"DeprecationWarning|is deprecated|deprecated since",
+        r"DeprecationWarning|deprecated since|is deprecated(?:,| and| since| in favou?r| use)",
         "Deprecated API used",
         "The code uses something that still works but will be removed in a later Odoo version.",
         "Follow the replacement named in the warning now, before the next upgrade.",
@@ -496,14 +540,6 @@ RULES: list[Rule] = [
         "A test check failed",
         "A test expected one result and got another. Either the code changed behaviour or the test is out of date.",
         "Read the expected vs actual values; fix the code if the behaviour is wrong, otherwise update the test.",
-        "test",
-    ),
-    _r(
-        "TEST-SETUP",
-        r"ERROR: setUpClass|setUpClass.{0,40}Error",
-        "Test set-up failed",
-        "The shared set-up of a test class crashed, so none of its tests ran.",
-        "Fix the error in `setUpClass` first; often missing demo data or a renamed field.",
         "test",
     ),
     _r(
