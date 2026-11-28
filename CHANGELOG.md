@@ -3,6 +3,7 @@
 ## Unreleased
 
 - When Odoo fails to load the registry, "Failed to load registry" and "Failed to initialize database" are now shown under the real error instead of as separate problems (`follow_ups` in JSON).
+- Odoo 20 rules found by porting real OCA modules and comparing the 19 and 20 sources: `ir.attachment.datas`, binary fields as `BinaryValue`, unreadable image bytes, `env.isSmall`, `create_column` type, models without a table (`_table_sql`), `SELF_*_FIELDS`, renamed mail tracking hooks, renamed fields and removed models (`res.bank`, `hr.leave.type`, UoM, `company_type`), failed JS unit tests.
 - The culprit is also found from data file paths in the message (`.csv` files and a `view/` folder), for errors with no module frame in the traceback.
 
 ## 0.1.0 (29 Nov 2026)
