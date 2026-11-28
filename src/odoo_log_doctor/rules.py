@@ -83,8 +83,9 @@ RULES: list[Rule] = [
         "Front-end component crashed (Owl)",
         "An Owl component or template failed in the browser. After an upgrade this is usually an API change in the "
         "web client, for example Owl 3 in Odoo 20 (refs, props, t-call and component patches changed).",
-        "Run Odoo's own upgrade_code owl3-migration script on a copy (dry run) or compare the patched component with "
-        "the target version's source; fix the ref/prop named in the error.",
+        "Compare the component with how the target version's own components do it (in Odoo 20, refs are "
+        '`name = signal.ref()` with `t-ref="this.name"`, and template names need `this.`), then fix the '
+        "ref or prop named in the error. Never run upgrade tools on the live code.",
         "upgrade",
     ),
     _r(
