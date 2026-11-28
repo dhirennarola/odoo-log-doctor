@@ -15,3 +15,7 @@ def test_odoo20_attachment_datas():
 def test_odoo20_create_column_type():
     text = 'psycopg2.errors.UndefinedObject: type "boolean" does not exist'
     assert match(text).id == "UPG-CREATE-COLUMN-TYPE"
+
+
+def test_odoo20_table_sql():
+    assert match("odoo.registry: Model auditlog.log.line.view has no table.").id == "UPG-TABLE-SQL"

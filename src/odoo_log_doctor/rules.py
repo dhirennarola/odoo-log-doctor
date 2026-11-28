@@ -77,6 +77,16 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-TABLE-SQL",
+        r"Model [\w.]+ has no table",
+        "An SQL view model has no table",
+        "Odoo found a model without a table. Since Odoo 20, models built on an SQL query (`_auto = False`) must "
+        "override `_table_sql`; the old `_table_query` property is no longer read.",
+        'Rename `_table_query` to `_table_sql` (keep @property) and return `SQL("(%s)", query)`. On older '
+        "versions, check the model's `init()` creates its view.",
+        "upgrade",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
