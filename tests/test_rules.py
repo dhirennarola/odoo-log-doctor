@@ -19,3 +19,8 @@ def test_odoo20_create_column_type():
 
 def test_odoo20_table_sql():
     assert match("odoo.registry: Model auditlog.log.line.view has no table.").id == "UPG-TABLE-SQL"
+
+
+def test_odoo20_self_fields():
+    text = "AttributeError: 'super' object has no attribute 'SELF_WRITEABLE_FIELDS'"
+    assert match(text).id == "UPG-USER-WRITEABLE"

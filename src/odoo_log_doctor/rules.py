@@ -87,6 +87,15 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-USER-WRITEABLE",
+        r"SELF_(READABLE|WRITEABLE)_FIELDS",
+        "res.users SELF_*_FIELDS were removed",
+        "Odoo 20 removed `SELF_READABLE_FIELDS` and `SELF_WRITEABLE_FIELDS` on res.users; an override that calls "
+        "super() fails, and users cannot change their own preference.",
+        "Delete the property and add `user_writeable=True` to the field.",
+        "upgrade",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
