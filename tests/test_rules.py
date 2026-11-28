@@ -28,3 +28,9 @@ def test_odoo20_self_fields():
 
 def test_odoo20_tracking_hooks():
     assert match("AttributeError: 'super' object has no attribute '_track_subtype'").id == "UPG-TRACKING-HOOKS"
+
+
+def test_odoo20_renamed_fields_and_models():
+    assert match("ValueError: Invalid field 'acc_number' on model 'res.partner.bank'").id == "UPG-FIELDS-20"
+    assert match("KeyError: 'res.bank'").id == "UPG-FIELDS-20"
+    assert match("AttributeError: 'stock.move' object has no attribute 'product_uom'").id == "UPG-FIELDS-20"

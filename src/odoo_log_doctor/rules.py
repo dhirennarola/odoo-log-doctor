@@ -107,6 +107,20 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-FIELDS-20",
+        r"(has no attribute|Invalid field|Field) '?(acc_number|acc_holder_name|sanitized_acc_number|holiday_status_id|"
+        r"bank_acc_number|require_payment|company_type|product_uom)'?|Model 'res\.(bank|leave\.type)' does not exist|"
+        r"KeyError: '(res\.bank|hr\.leave\.type)'",
+        "A field or model renamed in Odoo 20",
+        "Odoo 20 renamed or removed these: res.bank is gone (bank details are on res.partner.bank); "
+        "acc_number -> account_number, acc_holder_name -> holder_name; hr.leave.type is gone (hr.work.entry.type, "
+        "holiday_status_id -> work_entry_type_id); journal bank_acc_number -> bank_account_number; "
+        "stock.move product_uom -> uom_id; res.partner company_type is gone (is_company is computed); "
+        "sale.order require_payment is gone.",
+        "Use the new name in Python, views and data files, and move stored values in a migration script.",
+        "upgrade",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
