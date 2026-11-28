@@ -52,6 +52,14 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-REGISTRY-CACHE",
+        r"'Registry' object has no attribute '(clear_cache|clear_all_caches)'",
+        "registry.clear_cache() was removed",
+        "Odoo 20 removed `Registry.clear_cache()` and `clear_all_caches()`.",
+        "Use `self.env.transaction.invalidate_ormcache()` (see odoo/orm/environments.py).",
+        "upgrade",
+    ),
+    _r(
         "UPG-IR-ACCESS",
         r"KeyError: '(ir\.model\.access|ir\.rule)'|model '?(ir\.model\.access|ir\.rule)'? (does not exist|not found)",
         "ir.model.access / ir.rule were replaced by ir.access",
