@@ -24,3 +24,7 @@ def test_odoo20_table_sql():
 def test_odoo20_self_fields():
     text = "AttributeError: 'super' object has no attribute 'SELF_WRITEABLE_FIELDS'"
     assert match(text).id == "UPG-USER-WRITEABLE"
+
+
+def test_odoo20_tracking_hooks():
+    assert match("AttributeError: 'super' object has no attribute '_track_subtype'").id == "UPG-TRACKING-HOOKS"

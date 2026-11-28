@@ -96,6 +96,17 @@ RULES: list[Rule] = [
         "upgrade",
     ),
     _r(
+        "UPG-TRACKING-HOOKS",
+        r"has no attribute '(_track_subtype|_track_template|_track_get_default_log_message|_track_set_author|_message_track)'",
+        "Mail tracking hooks were renamed",
+        "Odoo 20 rewrote mail tracking: `_track_subtype`, `_track_template`, `_track_get_default_log_message` and "
+        "`_track_set_author` no longer exist, so an override that calls super() fails.",
+        "Use `_track_log_get_default_subtype(track_init_values)` (returns a subtype record), "
+        "`_track_template_parameters(tracked_fields)`, `_track_log_get_default_body(track_init_values)` and "
+        "`_track_set_log_author(author)` (see addons/mail/models/mail_thread.py).",
+        "upgrade",
+    ),
+    _r(
         "UPG-BINARY-VALUE",
         r"use BinaryValue instead of (bytes|bytearray|memoryview)",
         "Binary fields no longer take base64 bytes",
