@@ -1,6 +1,6 @@
 # odoo-log-doctor on real install-gate logs
 
-Logs: /Users/dhiren/code/products/upgrade-autopilot/build/gate/19.0
+Logs: <products>/upgrade-autopilot/build/gate/19.0
 
 - ERROR problems (excluding summary lines): **64**
 - With a known cause: **64/64** (100.0%)
@@ -12,6 +12,6 @@ Rules used: TEST-ASSERT (21), XML-PARSE (10), UPG-NO-ATTRIBUTE (4), UPG-GROUPS-I
 
 | Log | Expected | Found | Error |
 |---|---|---|---|
-| `autopilot_19_0_library_book_39bc84.install.log` | library_book | None | FileNotFoundError: [Errno 2] No such file or directory: '/Users/dhiren/code/products/upgra |
-| `autopilot_19_0_library_book_8191c6.install.log` | library_book | None | FileNotFoundError: [Errno 2] No such file or directory: '/Users/dhiren/code/products/upgra |
+| `autopilot_19_0_library_book_39bc84.install.log` | library_book | None | FileNotFoundError: [Errno 2] No such file or directory: '<products>/upgra |
+| `autopilot_19_0_library_book_8191c6.install.log` | library_book | None | FileNotFoundError: [Errno 2] No such file or directory: '<products>/upgra |
 
