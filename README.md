@@ -1,6 +1,6 @@
 # odoo-log-doctor
 
-> Built by Dhiren Narola, Full-Stack AI Engineer. Want this on your system? [dhirennarola.com/contact](https://dhirennarola.com/contact?ref=odoo-log-doctor)
+> Built by Dhiren Narola, Odoo Architect & AI Engineer. Want this on your system? [dhirennarola.com/contact](https://dhirennarola.com/contact?ref=odoo-log-doctor)
 
 Turn a long Odoo server log into a short list of problems, each with **what it means**, **which custom module caused it** and **how to fix it**.
 
